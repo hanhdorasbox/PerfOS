@@ -132,8 +132,8 @@ export const analyses = financeOs.table('analyses', {
     .references(() => assets.id, { onDelete: 'cascade' }),
   title: text('title').notNull(), // e.g. "AAPL — base case, 03/2026"
   status: analysisStatus('status').notNull().default('draft'),
-  fairValue: numeric('fair_value'), // computed output
-  marginOfSafety: numeric('margin_of_safety'), // % vs. current price, recomputed daily
+  fairValue: numeric('fair_value'), // blended fair value (DCF + P/E + EV/EBITDA)
+  marginOfSafety: numeric('margin_of_safety'), // blended MoS % vs. current price, recomputed daily
   qualitativeNotes: text('qualitative_notes').notNull().default(''), // moat, management, risks (markdown)
   // Due-diligence checklist: { [itemKey]: { status, notes } } — factors to
   // weigh beyond fair value before buying. See lib/invest/valuation/checklist.ts
