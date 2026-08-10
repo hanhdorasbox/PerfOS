@@ -131,11 +131,16 @@ export async function recomputeAnalysis(
 
   const computed = computeValuation(inputs, latestPrice?.price ?? null)
 
+  // Store the BLENDED fair value / margin of safety (average of DCF, implied
+  // P/E and implied EV/EBITDA) — the same headline number the dashboard shows,
+  // so the report, portfolio, watchlist and alerts all read one consistent
+  // value instead of a lone DCF that can disagree in sign. Falls back to the
+  // single DCF only when no blend is available.
   await db
     .update(analyses)
     .set({
-      fairValue: computed.fairValue,
-      marginOfSafety: computed.marginOfSafety,
+      fairValue: computed.blendedFairValue ?? computed.fairValue,
+      marginOfSafety: computed.blendedMarginOfSafety ?? computed.marginOfSafety,
       updatedAt: new Date(),
     })
     .where(eq(analyses.id, analysisId))
