@@ -92,6 +92,9 @@ export default function CreatorStudio({
         .cr-cta:hover { transform: translateY(-1px); }
         .cr-cta:active { transform: translateY(0) scale(0.98); }
         .cr-bar > span { transform: scaleX(0); transform-origin: left; animation: progressGrow 0.9s cubic-bezier(0.22,1,0.36,1) 0.15s both; }
+        .cr-bento { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+        .cr-stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+        @media (max-width: 940px) { .cr-bento { grid-template-columns: 1fr; } }
         @media (prefers-reduced-motion: reduce) {
           .cr-rise, .cr-bar > span { animation: none; }
           .cr-tile { transition: none; }
@@ -134,41 +137,48 @@ export default function CreatorStudio({
         )}
       </SectionCard>
 
-      {/* IDEAS */}
-      <SectionCard tone={TONES.purple} icon={<Sparkles size={17} strokeWidth={1.9} />} delay={2} title="Content ideas" sub="Out of ideas? Generate a fresh, original batch — keep the good ones, expand any into a brief.">
-        <IdeaBox userId={userId} initialIdeas={initialIdeas} niche={initialProfile?.niche ?? null} platforms={initialProfile?.platforms ?? null} />
-      </SectionCard>
+      {/* BENTO — interactive (wide, left) + analytics (compact, right) */}
+      <div className="cr-bento">
+        <div className="cr-stack">
+          {/* IDEAS */}
+          <SectionCard tone={TONES.purple} icon={<Sparkles size={17} strokeWidth={1.9} />} delay={2} title="Content ideas" sub="Out of ideas? Generate a fresh, original batch — keep the good ones, expand any into a brief.">
+            <IdeaBox userId={userId} initialIdeas={initialIdeas} niche={initialProfile?.niche ?? null} platforms={initialProfile?.platforms ?? null} />
+          </SectionCard>
 
-      {/* GROWTH */}
-      <SectionCard tone={TONES.mint} icon={<TrendingUp size={17} strokeWidth={1.9} />} delay={3} title="Follower growth">
-        <GrowthChart snapshots={snapshots} />
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap', marginTop: 14, padding: 12, borderRadius: 12, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border, rgba(255,255,255,0.06))' }}>
-          <label style={lbl}>Platform
-            <select value={fPlatform} onChange={(e) => setFPlatform(e.target.value)} style={{ ...inp, cursor: 'pointer', display: 'block', marginTop: 4 }}>
-              {PLATFORMS.map((p) => <option key={p.id} value={p.id} style={{ background: '#1A1A1E' }}>{p.label}</option>)}
-            </select>
-          </label>
-          <label style={lbl}>Followers
-            <input inputMode="numeric" value={fCount} onChange={(e) => setFCount(e.target.value)} placeholder="e.g. 12400" style={{ ...inp, display: 'block', marginTop: 4, width: 120 }} />
-          </label>
-          <label style={lbl}>Date
-            <input type="date" value={fDate} onChange={(e) => setFDate(e.target.value)} style={{ ...inp, display: 'block', marginTop: 4 }} />
-          </label>
-          <button onClick={logFollowers} disabled={savingF || !fCount} style={{ padding: '8px 15px', borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: savingF || !fCount ? 'default' : 'pointer', border: '1px solid rgba(100,240,170,0.4)', background: 'linear-gradient(180deg, rgba(100,240,170,0.2), rgba(100,240,170,0.1))', color: '#64f0aa', opacity: !fCount ? 0.5 : 1 }}>
-            {savingF ? 'Saving…' : 'Log count'}
-          </button>
+          {/* CONTENT LOG */}
+          <SectionCard tone={TONES.peach} icon={<ClipboardList size={17} strokeWidth={1.9} />} delay={4} title="Content log" sub="Log each post with its numbers to build up your history.">
+            <ContentLog userId={userId} posts={posts} setPosts={setPosts} />
+          </SectionCard>
         </div>
-      </SectionCard>
 
-      {/* CONTENT LOG */}
-      <SectionCard tone={TONES.peach} icon={<ClipboardList size={17} strokeWidth={1.9} />} delay={4} title="Content log" sub="Log each post with its numbers to build up your history.">
-        <ContentLog userId={userId} posts={posts} setPosts={setPosts} />
-      </SectionCard>
+        <div className="cr-stack">
+          {/* GROWTH */}
+          <SectionCard tone={TONES.mint} icon={<TrendingUp size={17} strokeWidth={1.9} />} delay={3} title="Follower growth">
+            <GrowthChart snapshots={snapshots} />
+            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap', marginTop: 14, padding: 12, borderRadius: 12, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border, rgba(255,255,255,0.06))' }}>
+              <label style={lbl}>Platform
+                <select value={fPlatform} onChange={(e) => setFPlatform(e.target.value)} style={{ ...inp, cursor: 'pointer', display: 'block', marginTop: 4 }}>
+                  {PLATFORMS.map((p) => <option key={p.id} value={p.id} style={{ background: '#1A1A1E' }}>{p.label}</option>)}
+                </select>
+              </label>
+              <label style={lbl}>Followers
+                <input inputMode="numeric" value={fCount} onChange={(e) => setFCount(e.target.value)} placeholder="e.g. 12400" style={{ ...inp, display: 'block', marginTop: 4, width: 110 }} />
+              </label>
+              <label style={lbl}>Date
+                <input type="date" value={fDate} onChange={(e) => setFDate(e.target.value)} style={{ ...inp, display: 'block', marginTop: 4 }} />
+              </label>
+              <button onClick={logFollowers} disabled={savingF || !fCount} className="cr-cta" style={{ padding: '8px 15px', borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: savingF || !fCount ? 'default' : 'pointer', border: '1px solid rgba(100,240,170,0.4)', background: 'linear-gradient(180deg, rgba(100,240,170,0.2), rgba(100,240,170,0.1))', color: '#64f0aa', opacity: !fCount ? 0.5 : 1 }}>
+                {savingF ? 'Saving…' : 'Log count'}
+              </button>
+            </div>
+          </SectionCard>
 
-      {/* WHAT WORKS */}
-      <SectionCard tone={TONES.amber} icon={<Trophy size={17} strokeWidth={1.9} />} delay={5} title="What works" sub="Patterns from your logged posts.">
-        <WhatWorks posts={posts} />
-      </SectionCard>
+          {/* WHAT WORKS */}
+          <SectionCard tone={TONES.amber} icon={<Trophy size={17} strokeWidth={1.9} />} delay={5} title="What works" sub="Patterns from your logged posts.">
+            <WhatWorks posts={posts} />
+          </SectionCard>
+        </div>
+      </div>
     </div>
   )
 }
