@@ -66,6 +66,11 @@ model User {
   alcoholLogs      AlcoholLog[]
   workoutRoutines  WorkoutRoutine[]
   alcoholSettings  AlcoholSettings?
+  // Creator Studio (social media performance & growth)
+  socialPosts       SocialPost[]
+  followerSnapshots FollowerSnapshot[]
+  contentIdeas      ContentIdea[]
+  creatorProfile    CreatorProfile?
 }
 
 model LongTermGoal {
@@ -993,4 +998,86 @@ model LifeMenuItem {
 
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+// ─── CREATOR STUDIO ───────────────────────────────────────────────────────────
+// Manual-entry social-media performance tracking across platforms
+// (tiktok | instagram | youtube | twitch | kick | other).
+
+model SocialPost {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+
+  platform    String                        // tiktok|instagram|youtube|twitch|kick|other
+  title       String?
+  url         String?
+  publishedAt DateTime
+  format      String?                       // short|reel|longform|post|story|stream|carousel|other
+  topic       String?                       // free-text niche/topic tag
+  hook        String?                       // the opening hook used
+
+  // Manually logged metrics
+  views           Int   @default(0)
+  likes           Int   @default(0)
+  comments        Int   @default(0)
+  shares          Int   @default(0)
+  saves           Int   @default(0)
+  followersGained Int?                       // followers attributed to this post
+  watchTimeSec    Int?                       // avg watch time, if known
+
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@index([userId, platform])
+  @@index([userId, publishedAt])
+}
+
+model FollowerSnapshot {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  platform  String                          // tiktok|instagram|youtube|twitch|kick|other
+  date      DateTime                        // date of the count (stored at day granularity)
+  followers Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, platform, date])
+  @@index([userId, platform])
+}
+
+// AI-assisted content idea backlog + creator context for generation.
+
+model ContentIdea {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+
+  title       String
+  angle       String?                       // one-line why it's fresh / the hook
+  platform    String?                       // suggested platform
+  format      String?                       // suggested format
+  description String?                       // expanded brief / possible directions
+  status      String   @default("saved")    // saved|shortlisted|done|archived
+  source      String   @default("ai")       // ai|manual
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@index([userId, status])
+}
+
+model CreatorProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+
+  niche     String?                         // what the creator makes content about
+  audience  String?                         // who it's for
+  platforms String?                         // JSON: string[] of active platforms
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
