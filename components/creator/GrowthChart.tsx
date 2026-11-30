@@ -47,7 +47,9 @@ export default function GrowthChart({ snapshots }: { snapshots: SnapshotDTO[] })
               strokeWidth={2}
               dot={{ r: 2, fill: p.text }}
               connectNulls
-              isAnimationActive={false}
+              isAnimationActive
+              animationDuration={900}
+              animationEasing="ease-out"
             />
           ))}
         </LineChart>

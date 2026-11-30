@@ -4,6 +4,7 @@
 
 import { useState } from 'react'
 import { platformConf, type IdeaDTO } from './config'
+import PlatformIcon, { hasPlatformIcon } from './PlatformIcon'
 
 interface Candidate {
   title: string
@@ -152,9 +153,11 @@ export default function IdeaBox({
         )}
       </div>
 
-      <button onClick={generate} disabled={loading} style={{
-        padding: '9px 16px', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: loading ? 'default' : 'pointer',
-        border: '1px solid rgba(160,133,255,0.35)', background: 'rgba(160,133,255,0.12)', color: '#a085ff', opacity: loading ? 0.6 : 1,
+      <button onClick={generate} disabled={loading} className="cr-cta" style={{
+        padding: '10px 18px', borderRadius: 11, fontSize: 14, fontWeight: 700, cursor: loading ? 'default' : 'pointer',
+        border: '1px solid rgba(160,133,255,0.4)', background: 'linear-gradient(180deg, rgba(160,133,255,0.26), rgba(255,86,123,0.14))',
+        color: '#c9bcff', boxShadow: loading ? 'none' : '0 6px 22px -12px rgba(160,133,255,0.9)',
+        animation: loading ? 'pulse 1.3s ease-in-out infinite' : 'none',
       }}>
         {loading ? '✨ Thinking of fresh ideas…' : candidates.length ? '🔄 Generate another batch' : '✨ Generate content ideas'}
       </button>
@@ -167,23 +170,23 @@ export default function IdeaBox({
       {candidates.length > 0 && (
         <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
           {candidates.map((c, i) => (
-            <div key={i} style={cardStyle}>
+            <div key={i} className="cr-tile cr-rise" style={{ ...cardStyle, animationDelay: `${i * 0.06}s` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                    {c.platform && <span style={pill(c.platform)}>{platformConf(c.platform.toLowerCase()).label}</span>}
+                    {c.platform && <Pill platform={c.platform} />}
                     {c.format && <span style={{ fontSize: 10.5, color: '#6E6E76' }}>{c.format}</span>}
                   </div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: '#F5F5F7', marginTop: 5 }}>{c.title}</div>
                   {c.angle && <div style={{ fontSize: 12.5, color: '#9E9EA6', marginTop: 3 }}>{c.angle}</div>}
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                  <button onClick={() => keep(i)} title="Add to my ideas" style={{ ...iconBtn, color: '#64f0aa', borderColor: 'rgba(100,240,170,0.35)' }}>＋ Keep</button>
-                  <button onClick={() => dismiss(i)} title="Dismiss" style={{ ...iconBtn, color: '#9E9EA6' }}>✕</button>
+                  <button onClick={() => keep(i)} title="Add to my ideas" className="cr-cta" style={{ ...iconBtn, color: '#64f0aa', borderColor: 'rgba(100,240,170,0.35)' }}>＋ Keep</button>
+                  <button onClick={() => dismiss(i)} title="Dismiss" className="cr-cta" style={{ ...iconBtn, color: '#9E9EA6' }}>✕</button>
                 </div>
               </div>
               <div style={{ marginTop: 8 }}>
-                <button onClick={() => expandCandidate(i)} disabled={c.expanding} style={expandBtn}>
+                <button onClick={() => expandCandidate(i)} disabled={c.expanding} className="cr-cta" style={expandBtn}>
                   {c.expanding ? 'Expanding…' : c.description ? 'Re-expand' : '↳ Expand (brief + directions)'}
                 </button>
               </div>
@@ -203,20 +206,20 @@ export default function IdeaBox({
         ) : (
           <div style={{ display: 'grid', gap: 10 }}>
             {ideas.map((idea) => (
-              <div key={idea.id} style={cardStyle}>
+              <div key={idea.id} className="cr-tile" style={cardStyle}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
                   <div style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                      {idea.platform && <span style={pill(idea.platform)}>{platformConf(idea.platform.toLowerCase()).label}</span>}
+                      {idea.platform && <Pill platform={idea.platform} />}
                       {idea.format && <span style={{ fontSize: 10.5, color: '#6E6E76' }}>{idea.format}</span>}
                     </div>
                     <div style={{ fontSize: 14, fontWeight: 600, color: '#F5F5F7', marginTop: 5 }}>{idea.title}</div>
                     {idea.angle && <div style={{ fontSize: 12.5, color: '#9E9EA6', marginTop: 3 }}>{idea.angle}</div>}
                   </div>
-                  <button onClick={() => removeIdea(idea.id)} title="Delete" style={{ ...iconBtn, color: '#9E9EA6' }}>✕</button>
+                  <button onClick={() => removeIdea(idea.id)} title="Delete" className="cr-cta" style={{ ...iconBtn, color: '#9E9EA6' }}>✕</button>
                 </div>
                 <div style={{ marginTop: 8 }}>
-                  <button onClick={() => expandSaved(idea)} disabled={expandingId === idea.id} style={expandBtn}>
+                  <button onClick={() => expandSaved(idea)} disabled={expandingId === idea.id} className="cr-cta" style={expandBtn}>
                     {expandingId === idea.id ? 'Expanding…' : idea.description ? 'Re-expand' : '↳ Expand (brief + directions)'}
                   </button>
                 </div>
@@ -232,11 +235,22 @@ export default function IdeaBox({
 
 function Brief({ text }: { text: string }) {
   return (
-    <pre style={{
+    <pre className="animate-fade-in" style={{
       marginTop: 8, whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: 12.5, lineHeight: 1.6,
       color: '#C9C9D0', background: 'rgba(255,255,255,0.025)', border: '1px solid var(--border, rgba(255,255,255,0.07))',
       borderRadius: 8, padding: '10px 12px',
     }}>{text}</pre>
+  )
+}
+
+function Pill({ platform }: { platform: string }) {
+  const id = platform.toLowerCase()
+  const c = platformConf(id)
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10.5, fontWeight: 700, color: c.text, background: c.bg, border: `1px solid ${c.border}`, borderRadius: 6, padding: '2px 8px' }}>
+      {hasPlatformIcon(id) && <PlatformIcon platform={id} size={11} color={c.text} />}
+      {c.label}
+    </span>
   )
 }
 
@@ -254,8 +268,4 @@ const iconBtn: React.CSSProperties = {
 const expandBtn: React.CSSProperties = {
   padding: '5px 9px', borderRadius: 7, fontSize: 11.5, cursor: 'pointer',
   border: '1px solid var(--border, rgba(255,255,255,0.1))', background: 'transparent', color: '#9E9EA6',
-}
-function pill(platform: string): React.CSSProperties {
-  const c = platformConf(platform.toLowerCase())
-  return { fontSize: 10.5, fontWeight: 700, color: c.text, background: c.bg, border: `1px solid ${c.border}`, borderRadius: 6, padding: '1px 7px' }
 }
