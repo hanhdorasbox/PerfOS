@@ -43,14 +43,12 @@ export default async function CreatorPage() {
     : null
 
   return (
-    <div className="animate-entrance">
-      <CreatorStudio
-        userId={user.id}
-        initialPosts={postDTOs}
-        initialSnapshots={snapDTOs}
-        initialIdeas={ideaDTOs}
-        initialProfile={profileDTO}
-      />
-    </div>
+    <CreatorStudio
+      userId={user.id}
+      initialPosts={postDTOs}
+      initialSnapshots={snapDTOs}
+      initialIdeas={ideaDTOs}
+      initialProfile={profileDTO}
+    />
   )
 }

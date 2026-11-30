@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { PLATFORMS, platformConf, FORMATS, engagementRate, fmtNum, type SocialPostDTO } from './config'
+import PlatformIcon, { hasPlatformIcon } from './PlatformIcon'
 
 const todayISO = () => new Date().toISOString().slice(0, 10)
 
@@ -98,7 +99,10 @@ export default function ContentLog({
             const er = engagementRate(p)
             return (
               <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 12px', borderRadius: 10, border: '1px solid var(--border, rgba(255,255,255,0.06))', background: 'rgba(255,255,255,0.015)' }}>
-                <span style={{ fontSize: 10, fontWeight: 700, color: c.text, background: c.bg, border: `1px solid ${c.border}`, borderRadius: 6, padding: '2px 7px', flexShrink: 0 }}>{c.label}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10, fontWeight: 700, color: c.text, background: c.bg, border: `1px solid ${c.border}`, borderRadius: 6, padding: '2px 8px', flexShrink: 0 }}>
+                  {hasPlatformIcon(p.platform) && <PlatformIcon platform={p.platform} size={11} color={c.text} />}
+                  {c.label}
+                </span>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ fontSize: 13, color: '#EEEEF2', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer" style={{ color: '#EEEEF2', textDecoration: 'none' }}>{p.title || p.topic || '(untitled)'}</a> : (p.title || p.topic || '(untitled)')}

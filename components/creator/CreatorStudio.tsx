@@ -1,10 +1,11 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { LayoutGrid, Sparkles, TrendingUp, ClipboardList, Trophy, Clapperboard } from 'lucide-react'
 import {
   PLATFORMS, CORE_PLATFORMS, platformConf, engagementRate, fmtNum,
   type SocialPostDTO, type SnapshotDTO, type IdeaDTO, type ProfileDTO, type PlatformConf,
 } from './config'
+import PlatformIcon, { hasPlatformIcon } from './PlatformIcon'
 import GrowthChart from './GrowthChart'
 import ContentLog from './ContentLog'
 import IdeaBox from './IdeaBox'
@@ -83,8 +84,22 @@ export default function CreatorStudio({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <style>{`
+        .cr-rise { animation: fadeSlideUp 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+        .cr-tile { transition: transform .2s cubic-bezier(0.22,1,0.36,1), box-shadow .2s ease, border-color .2s ease; }
+        .cr-tile:hover { transform: translateY(-4px); }
+        .cr-cta { transition: transform .14s ease, box-shadow .2s ease, background .15s ease, border-color .15s ease; }
+        .cr-cta:hover { transform: translateY(-1px); }
+        .cr-cta:active { transform: translateY(0) scale(0.98); }
+        .cr-bar > span { transform: scaleX(0); transform-origin: left; animation: progressGrow 0.9s cubic-bezier(0.22,1,0.36,1) 0.15s both; }
+        @media (prefers-reduced-motion: reduce) {
+          .cr-rise, .cr-bar > span { animation: none; }
+          .cr-tile { transition: none; }
+        }
+      `}</style>
+
       {/* HERO */}
-      <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 20, padding: '22px 22px 20px', border: '1px solid var(--border, rgba(255,255,255,0.08))', background: 'linear-gradient(135deg, rgba(160,133,255,0.10), rgba(255,86,123,0.06) 45%, rgba(97,173,255,0.08))' }}>
+      <div className="cr-rise" style={{ position: 'relative', overflow: 'hidden', borderRadius: 20, padding: '22px 22px 20px', border: '1px solid var(--border, rgba(255,255,255,0.08))', background: 'linear-gradient(135deg, rgba(160,133,255,0.10), rgba(255,86,123,0.06) 45%, rgba(97,173,255,0.08))' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(120% 140% at 0% 0%, rgba(160,133,255,0.18), transparent 50%)', pointerEvents: 'none' }} />
         <div style={{ position: 'relative' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -92,23 +107,23 @@ export default function CreatorStudio({
               <Clapperboard size={22} strokeWidth={1.8} />
             </span>
             <div>
-              <h1 style={{ fontSize: 24, fontWeight: 800, color: '#F7F7FA', letterSpacing: '-0.02em' }}>Creator Studio</h1>
+              <h1 className="hero-enter" style={{ fontSize: 24, fontWeight: 800, color: '#F7F7FA', letterSpacing: '-0.02em' }}>Creator Studio</h1>
               <p style={{ color: '#B6B6BE', fontSize: 13.5, marginTop: 2 }}>Track your performance & growth — and spin up fresh, original ideas when you’re stuck.</p>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-            <StatPill label="Total followers" value={totalFollowers ? fmtNum(totalFollowers) : '—'} tone={TONES.mint} />
-            <StatPill label="Total views" value={totalViews ? fmtNum(totalViews) : '—'} tone={TONES.blue} />
-            <StatPill label="Posts logged" value={String(posts.length)} tone={TONES.peach} />
-            <StatPill label="Saved ideas" value={String(initialIdeas.length)} tone={TONES.purple} />
+            <StatPill label="Total followers" value={totalFollowers} dashIfZero tone={TONES.mint} />
+            <StatPill label="Total views" value={totalViews} dashIfZero tone={TONES.blue} />
+            <StatPill label="Posts logged" value={posts.length} tone={TONES.peach} />
+            <StatPill label="Saved ideas" value={initialIdeas.length} tone={TONES.purple} />
           </div>
         </div>
       </div>
 
       {/* OVERVIEW */}
-      <SectionCard tone={TONES.blue} icon={<LayoutGrid size={17} strokeWidth={1.9} />} title="Overview" sub="Your platforms at a glance. Log a follower count or a post and these light up.">
+      <SectionCard tone={TONES.blue} icon={<LayoutGrid size={17} strokeWidth={1.9} />} delay={1} title="Overview" sub="Your platforms at a glance. Log a follower count or a post and these light up.">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
-          {tiles.map((p) => <PlatformTile key={p.id} conf={p} data={perPlatform.get(p.id)!} />)}
+          {tiles.map((p, i) => <PlatformTile key={p.id} conf={p} data={perPlatform.get(p.id)!} index={i} />)}
         </div>
         {bestPost && (
           <div style={{ marginTop: 14, display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#9E9EA6', padding: '8px 12px', borderRadius: 10, background: 'rgba(255,198,72,0.07)', border: '1px solid rgba(255,198,72,0.18)' }}>
@@ -120,12 +135,12 @@ export default function CreatorStudio({
       </SectionCard>
 
       {/* IDEAS */}
-      <SectionCard tone={TONES.purple} icon={<Sparkles size={17} strokeWidth={1.9} />} title="Content ideas" sub="Out of ideas? Generate a fresh, original batch — keep the good ones, expand any into a brief.">
+      <SectionCard tone={TONES.purple} icon={<Sparkles size={17} strokeWidth={1.9} />} delay={2} title="Content ideas" sub="Out of ideas? Generate a fresh, original batch — keep the good ones, expand any into a brief.">
         <IdeaBox userId={userId} initialIdeas={initialIdeas} niche={initialProfile?.niche ?? null} platforms={initialProfile?.platforms ?? null} />
       </SectionCard>
 
       {/* GROWTH */}
-      <SectionCard tone={TONES.mint} icon={<TrendingUp size={17} strokeWidth={1.9} />} title="Follower growth">
+      <SectionCard tone={TONES.mint} icon={<TrendingUp size={17} strokeWidth={1.9} />} delay={3} title="Follower growth">
         <GrowthChart snapshots={snapshots} />
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap', marginTop: 14, padding: 12, borderRadius: 12, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border, rgba(255,255,255,0.06))' }}>
           <label style={lbl}>Platform
@@ -146,32 +161,35 @@ export default function CreatorStudio({
       </SectionCard>
 
       {/* CONTENT LOG */}
-      <SectionCard tone={TONES.peach} icon={<ClipboardList size={17} strokeWidth={1.9} />} title="Content log" sub="Log each post with its numbers to build up your history.">
+      <SectionCard tone={TONES.peach} icon={<ClipboardList size={17} strokeWidth={1.9} />} delay={4} title="Content log" sub="Log each post with its numbers to build up your history.">
         <ContentLog userId={userId} posts={posts} setPosts={setPosts} />
       </SectionCard>
 
       {/* WHAT WORKS */}
-      <SectionCard tone={TONES.amber} icon={<Trophy size={17} strokeWidth={1.9} />} title="What works" sub="Patterns from your logged posts.">
+      <SectionCard tone={TONES.amber} icon={<Trophy size={17} strokeWidth={1.9} />} delay={5} title="What works" sub="Patterns from your logged posts.">
         <WhatWorks posts={posts} />
       </SectionCard>
     </div>
   )
 }
 
-function PlatformTile({ conf, data }: { conf: PlatformConf; data: { followers: number | null; growth: number | null; posts: number; totalViews: number; avgEng: number } }) {
+function PlatformTile({ conf, data, index = 0 }: { conf: PlatformConf; data: { followers: number | null; growth: number | null; posts: number; totalViews: number; avgEng: number }; index?: number }) {
   const empty = data.followers == null && data.posts === 0
   return (
-    <div style={{
+    <div className="cr-tile cr-rise" style={{
+      animationDelay: `${0.12 + index * 0.06}s`,
       position: 'relative', overflow: 'hidden', padding: '15px 16px', borderRadius: 16,
       border: `1px solid ${conf.border}`, background: `linear-gradient(160deg, ${conf.bg}, rgba(255,255,255,0.012))`,
-      boxShadow: empty ? 'none' : `0 0 34px -22px ${conf.glow}`, opacity: empty ? 0.74 : 1, transition: 'transform .15s ease',
+      boxShadow: empty ? 'none' : `0 0 34px -22px ${conf.glow}`, opacity: empty ? 0.74 : 1,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ width: 26, height: 26, borderRadius: 8, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800, color: conf.text, background: conf.bg, border: `1px solid ${conf.border}` }}>{conf.short}</span>
+        <span style={{ width: 28, height: 28, borderRadius: 9, display: 'grid', placeItems: 'center', color: conf.text, background: conf.bg, border: `1px solid ${conf.border}`, fontSize: 11, fontWeight: 800 }}>
+          {hasPlatformIcon(conf.id) ? <PlatformIcon platform={conf.id} size={15} color={conf.text} /> : conf.short}
+        </span>
         <span style={{ fontSize: 12.5, fontWeight: 700, color: conf.text }}>{conf.label}</span>
       </div>
       <div style={{ fontSize: 26, fontWeight: 800, color: '#F5F5F7', marginTop: 10, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-        {data.followers != null ? fmtNum(data.followers) : '—'}
+        {data.followers != null ? <CountFmt value={data.followers} /> : '—'}
       </div>
       <div style={{ fontSize: 11, color: '#9E9EA6', marginTop: 1 }}>
         followers
@@ -183,6 +201,26 @@ function PlatformTile({ conf, data }: { conf: PlatformConf; data: { followers: n
       {empty && <div style={{ fontSize: 10.5, color: conf.text, opacity: 0.85, marginTop: 8 }}>Add your first count ↓</div>}
     </div>
   )
+}
+
+/** Count-up that formats with k/M; respects reduced motion. */
+function CountFmt({ value }: { value: number }) {
+  const [d, setD] = useState(0)
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const start = performance.now()
+    const dur = 900
+    let raf = 0
+    const tick = (now: number) => {
+      if (reduce) { setD(value); return }
+      const t = Math.min(1, (now - start) / dur)
+      setD(Math.round(value * (1 - Math.pow(1 - t, 3))))
+      if (t < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value])
+  return <>{fmtNum(d)}</>
 }
 
 function WhatWorks({ posts }: { posts: SocialPostDTO[] }) {
@@ -229,8 +267,8 @@ function Ranked({ title, rows }: { title: string; rows: Array<{ key: string; avg
                 <span style={{ color: '#EEEEF2', textTransform: 'capitalize', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.key} <span style={{ color: '#52525A' }}>×{r.n}</span></span>
                 <span style={{ color: '#9E9EA6', flexShrink: 0 }}>{fmtNum(r.avgViews)} · {(r.avgEng * 100).toFixed(1)}%</span>
               </div>
-              <div style={{ height: 4, borderRadius: 3, background: 'rgba(255,255,255,0.05)', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${Math.max(6, (r.avgViews / max) * 100)}%`, borderRadius: 3, background: 'linear-gradient(90deg, #ffc648, #ff8f53)' }} />
+              <div className="cr-bar" style={{ height: 5, borderRadius: 3, background: 'rgba(255,255,255,0.05)', overflow: 'hidden' }}>
+                <span style={{ display: 'block', height: '100%', width: `${Math.max(6, (r.avgViews / max) * 100)}%`, borderRadius: 3, background: 'linear-gradient(90deg, #ffc648, #ff8f53)' }} />
               </div>
             </div>
           ))}
@@ -242,9 +280,9 @@ function Ranked({ title, rows }: { title: string; rows: Array<{ key: string; avg
 
 // ── Shared presentational ──────────────────────────────────────────────────
 
-function SectionCard({ tone, icon, title, sub, children }: { tone: Tone; icon: React.ReactNode; title: string; sub?: string; children: React.ReactNode }) {
+function SectionCard({ tone, icon, title, sub, children, delay = 0 }: { tone: Tone; icon: React.ReactNode; title: string; sub?: string; children: React.ReactNode; delay?: number }) {
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', background: 'var(--bg-card, #16161b)', border: '1px solid var(--border, rgba(255,255,255,0.07))', borderRadius: 18, padding: 18, boxShadow: '0 8px 30px -22px rgba(0,0,0,0.8)' }}>
+    <section className="cr-rise" style={{ animationDelay: `${0.05 + delay * 0.07}s`, position: 'relative', overflow: 'hidden', background: 'var(--bg-card, #16161b)', border: '1px solid var(--border, rgba(255,255,255,0.07))', borderRadius: 18, padding: 18, boxShadow: '0 8px 30px -22px rgba(0,0,0,0.8)' }}>
       <div style={{ position: 'absolute', top: 0, left: 18, right: 18, height: 1.5, background: `linear-gradient(90deg, transparent, ${tone.text}, transparent)`, opacity: 0.55 }} />
       <header style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 14 }}>
         <span style={{ width: 34, height: 34, borderRadius: 10, display: 'grid', placeItems: 'center', color: tone.text, background: tone.bg, border: `1px solid ${tone.border}`, boxShadow: `0 0 20px -8px ${tone.glow}`, flexShrink: 0 }}>{icon}</span>
@@ -258,10 +296,12 @@ function SectionCard({ tone, icon, title, sub, children }: { tone: Tone; icon: R
   )
 }
 
-function StatPill({ label, value, tone }: { label: string; value: string; tone: Tone }) {
+function StatPill({ label, value, tone, dashIfZero }: { label: string; value: number; tone: Tone; dashIfZero?: boolean }) {
   return (
-    <div style={{ flex: '1 1 130px', minWidth: 120, padding: '11px 14px', borderRadius: 14, border: `1px solid ${tone.border}`, background: tone.bg }}>
-      <div style={{ fontSize: 22, fontWeight: 800, color: '#F7F7FA', letterSpacing: '-0.02em', lineHeight: 1.1 }}>{value}</div>
+    <div className="cr-tile" style={{ flex: '1 1 130px', minWidth: 120, padding: '11px 14px', borderRadius: 14, border: `1px solid ${tone.border}`, background: tone.bg }}>
+      <div style={{ fontSize: 22, fontWeight: 800, color: '#F7F7FA', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
+        {dashIfZero && value === 0 ? '—' : <CountFmt value={value} />}
+      </div>
       <div style={{ fontSize: 11, color: tone.text, marginTop: 2, opacity: 0.9 }}>{label}</div>
     </div>
   )
