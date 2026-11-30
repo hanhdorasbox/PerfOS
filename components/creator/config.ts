@@ -47,19 +47,24 @@ export interface ProfileDTO {
 export interface PlatformConf {
   id: string
   label: string
+  short: string
   text: string
   bg: string
   border: string
+  glow: string
 }
 
 export const PLATFORMS: PlatformConf[] = [
-  { id: 'tiktok', label: 'TikTok', text: '#ff567b', bg: 'rgba(255,86,123,0.12)', border: 'rgba(255,86,123,0.4)' },
-  { id: 'instagram', label: 'Instagram', text: '#ff8f53', bg: 'rgba(255,143,83,0.12)', border: 'rgba(255,143,83,0.4)' },
-  { id: 'youtube', label: 'YouTube', text: '#ff8263', bg: 'rgba(255,130,99,0.12)', border: 'rgba(255,130,99,0.4)' },
-  { id: 'twitch', label: 'Twitch', text: '#a085ff', bg: 'rgba(160,133,255,0.12)', border: 'rgba(160,133,255,0.4)' },
-  { id: 'kick', label: 'Kick', text: '#64f0aa', bg: 'rgba(100,240,170,0.12)', border: 'rgba(100,240,170,0.4)' },
-  { id: 'other', label: 'Other', text: '#61adff', bg: 'rgba(97,173,255,0.12)', border: 'rgba(97,173,255,0.4)' },
+  { id: 'tiktok', label: 'TikTok', short: 'TT', text: '#61adff', bg: 'rgba(97,173,255,0.12)', border: 'rgba(97,173,255,0.42)', glow: 'rgba(97,173,255,0.5)' },
+  { id: 'instagram', label: 'Instagram', short: 'IG', text: '#ff567b', bg: 'rgba(255,86,123,0.12)', border: 'rgba(255,86,123,0.42)', glow: 'rgba(255,86,123,0.5)' },
+  { id: 'youtube', label: 'YouTube', short: 'YT', text: '#ff5c5c', bg: 'rgba(255,92,92,0.12)', border: 'rgba(255,92,92,0.42)', glow: 'rgba(255,92,92,0.5)' },
+  { id: 'twitch', label: 'Twitch', short: 'TW', text: '#a085ff', bg: 'rgba(160,133,255,0.12)', border: 'rgba(160,133,255,0.42)', glow: 'rgba(160,133,255,0.5)' },
+  { id: 'kick', label: 'Kick', short: 'KK', text: '#64f0aa', bg: 'rgba(100,240,170,0.12)', border: 'rgba(100,240,170,0.42)', glow: 'rgba(100,240,170,0.5)' },
+  { id: 'other', label: 'Other', short: '••', text: '#ffc648', bg: 'rgba(255,198,72,0.12)', border: 'rgba(255,198,72,0.42)', glow: 'rgba(255,198,72,0.5)' },
 ]
+
+/** The five "real" platforms always shown in the overview grid. */
+export const CORE_PLATFORMS = PLATFORMS.filter((p) => p.id !== 'other')
 
 export function platformConf(id: string): PlatformConf {
   return PLATFORMS.find((p) => p.id === id) ?? PLATFORMS[PLATFORMS.length - 1]
