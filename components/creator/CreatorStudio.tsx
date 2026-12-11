@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { LayoutGrid, Sparkles, TrendingUp, Clapperboard } from 'lucide-react'
 import {
-  PLATFORMS, CORE_PLATFORMS, fmtNum,
+  PLATFORMS, CORE_PLATFORMS, platformConf, fmtNum,
   type SnapshotDTO, type IdeaDTO, type ProfileDTO, type PlatformConf,
 } from './config'
 import PlatformIcon, { hasPlatformIcon } from './PlatformIcon'
@@ -69,6 +69,13 @@ export default function CreatorStudio({
       setSavingF(false)
     }
   }
+
+  async function deleteSnapshot(id: string) {
+    setSnapshots((prev) => prev.filter((s) => s.id !== id))
+    await fetch(`/api/creator/followers?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {})
+  }
+
+  const loggedCounts = [...snapshots].sort((a, b) => b.date.localeCompare(a.date))
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -140,6 +147,27 @@ export default function CreatorStudio({
                 {savingF ? 'Saving…' : 'Log count'}
               </button>
             </div>
+
+            {loggedCounts.length > 0 && (
+              <div style={{ marginTop: 14 }}>
+                <div style={{ fontSize: 11, color: '#6E6E76', marginBottom: 7 }}>Logged counts</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5, maxHeight: 220, overflowY: 'auto' }}>
+                  {loggedCounts.map((s) => {
+                    const c = platformConf(s.platform)
+                    return (
+                      <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 9px', borderRadius: 9, border: '1px solid var(--border, rgba(255,255,255,0.06))', background: 'rgba(255,255,255,0.015)' }}>
+                        <span style={{ width: 22, height: 22, borderRadius: 6, display: 'grid', placeItems: 'center', color: c.text, background: c.bg, border: `1px solid ${c.border}`, flexShrink: 0, fontSize: 9, fontWeight: 800 }}>
+                          {hasPlatformIcon(s.platform) ? <PlatformIcon platform={s.platform} size={12} color={c.text} /> : c.short}
+                        </span>
+                        <span style={{ fontSize: 12, color: '#9E9EA6', width: 78, flexShrink: 0 }}>{s.date.slice(0, 10)}</span>
+                        <span style={{ fontSize: 13, color: '#EEEEF2', fontWeight: 600, flex: 1 }}>{fmtNum(s.followers)}</span>
+                        <button onClick={() => deleteSnapshot(s.id)} title="Delete this count" className="cr-cta" style={{ padding: '3px 8px', borderRadius: 7, fontSize: 12, cursor: 'pointer', border: '1px solid var(--border, rgba(255,255,255,0.1))', background: 'rgba(255,255,255,0.03)', color: '#9E9EA6', flexShrink: 0 }}>✕</button>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
           </SectionCard>
         </div>
       </div>
